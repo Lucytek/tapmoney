@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TAP MONEY</title>
+<meta name="theme-color" content="#0c0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TAP MONEY">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=28">
+</head>
+<body>
+
+<!-- Primo avvio / impostazioni -->
+<section class="v" id="setup">
+  <div class="top"><button class="rbtn" id="setupBack" aria-label="Annulla" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="setupTtl">Impostazioni</div><span class="ph"></span></div>
+  <div id="setupIntro">
+    <h1 id="setupTitle">Come vuoi essere pagato?</h1>
+    <p class="mut" style="margin:0 0 16px">Collega i modi in cui vuoi ricevere i soldi: chi paga sceglie tra questi.</p>
+  </div>
+
+  <div class="prof">
+    <div class="pav2" id="sAv" aria-hidden="true">?</div>
+    <div class="pf"><label for="sName">Il tuo nome</label><input id="sName" autocomplete="name" placeholder="Mario Rossi"></div>
+  </div>
+  <p class="help" style="margin:8px 4px 0">Scrivilo come è intestato il conto: la banca di chi paga lo confronta con l'IBAN.</p>
+  <div class="sech"><span>Metodi di pagamento</span><span id="mCount"></span></div>
+  <input type="file" id="ppFile" accept="image/*" style="display:none">
+
+  <div class="mgrp">
+  <details class="mc" id="mcPP">
+    <summary><span class="ic" style="background:#003087"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d="M7.016 19.198h-4.2a.562.562 0 0 1-.555-.65L5.093.584A.692.692 0 0 1 5.776 0h7.222c3.417 0 5.904 2.488 5.846 5.5-.006.25-.027.5-.066.747A6.794 6.794 0 0 1 12.071 12H8.743a.69.69 0 0 0-.682.583l-.325 2.056-.013.083-.692 4.39-.015.087zM19.79 6.142c-.01.087-.01.175-.023.261a7.76 7.76 0 0 1-7.695 6.598H9.007l-.283 1.795-.013.083-.692 4.39-.134.843-.014.088H6.86l-.497 3.15a.562.562 0 0 0 .555.65h3.612c.34 0 .63-.249.683-.585l.952-6.031a.692.692 0 0 1 .683-.584h2.126a6.793 6.793 0 0 0 6.707-5.752c.306-1.95-.466-3.744-1.89-4.906z"/></svg></span><span><b>PayPal</b><small id="ppSt"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+    <div class="mcb">
+      <p class="help" id="ppOk" hidden></p>
+      <ol id="ppGuide">
+        <li>Apri l'app <b>PayPal</b> e tocca <b>Richiedi</b>.</li>
+        <li>Scrivi un importo qualsiasi (va bene 1 €) e tocca <b>Richiedi</b>.</li>
+        <li>Tocca <b>Scansiona con il codice QR</b>, poi la scheda <b>Fatti pagare</b>.</li>
+        <li>Fai uno <b>screenshot</b> del QR con il tuo nome e caricalo qui.</li>
+      </ol>
+      <button class="b g" id="ppShot" type="button">Carica lo screenshot del QR</button>
+      <label class="or" for="sPP">Oppure incolla il link</label>
+      <input class="f" id="sPP" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Link del QR PayPal o paypal.me/nome">
+      <button class="link" id="ppRm" type="button" hidden>Scollega PayPal</button>
+    </div>
+  </details>
+
+  <div id="mcMore"></div>
+
+  <details class="mc" id="mcBK">
+    <summary><span class="ic" style="background:#0f766e"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5h15"/><path d="M6.5 12.5v5M10.2 12.5v5M13.8 12.5v5M17.5 12.5v5"/><path d="M4 20h16"/></svg></span><span><b>Bonifico</b><small id="ibSt"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+    <div class="mcb">
+      <label class="or" for="sIB" style="margin-top:0">Il tuo IBAN</label>
+      <input class="f" id="sIB" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="IT00 X000 0000 0000 0000 0000 000">
+      <p class="help" id="ibHelp" style="margin:0"></p>
+    </div>
+  </details>
+  </div>
+  <p class="trust dk"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>I tuoi dati restano solo su questo telefono.</span></p>
+  <div class="sp"></div>
+  <div class="savebar">
+    <p class="err" id="sErr"></p>
+    <button class="b p" id="sSave">Salva</button>
+  </div>
+</section>
+
+<!-- Home -->
+<section class="v" id="home">
+  <div class="top"><div class="brand">TAP<i>MONEY</i></div><div class="tbtns"><button class="rbtn" id="goScan" aria-label="Scansiona un QR"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><button class="rbtn" id="goSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+  <div class="hero">
+    <small id="hello"></small>
+    <div class="big" id="owed"></div>
+    <div class="hint" id="owedN"></div>
+    <div class="hrow"><span class="hm" id="hMeth"></span><span id="hGot"></span></div>
+  </div>
+  <div class="acts">
+    <button class="tile p" id="goRecv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M21 21v-3M17 21h-3"/></svg><span>Ricevi<small>Crea un QR</small></span></button>
+    <button class="tile g" id="goSplit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.6c2.400.3 4 2 4 4.400"/></svg><span>Dividi conto<small>Un QR per tutti</small></span></button>
+  </div>
+  <div class="sect"><span>Movimenti</span><button class="more" id="goHist" hidden>Vedi tutti ›</button></div>
+  <div id="list" class="lst"></div>
+</section>
+
+<!-- Scansiona un QR con la fotocamera -->
+<section class="v" id="scan">
+  <div class="top"><button class="rbtn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Scansiona</div><span class="ph"></span></div>
+  <div class="cam" id="cam">
+    <video id="camV" playsinline muted autoplay></video>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="frame" aria-hidden="true"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><i class="sline"></i></div>
+    <p class="camHint">Inquadra il QR di un amico</p>
+    <p class="camStat" id="camStat"><span class="dot"></span>Cerco un QR…</p>
+  </div>
+  <div class="camErr" id="camErr" hidden>
+    <span class="ceIc" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9.5 5h5l1.5 2H19a2 2 0 0 1 2 2v8.5M17 19H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/><path d="M9.9 10.6a3 3 0 0 0 4.2 4.2"/></svg></span>
+    <b>Fotocamera non disponibile</b>
+    <p id="camErrT"></p>
+  </div>
+  <div class="scres" id="scRes" hidden></div>
+  <div class="sp"></div>
+  <input type="file" id="scFile" accept="image/*" style="display:none">
+  <button class="b g scbtn" id="scPhoto" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span id="scPhotoT">Scegli una foto del QR</span></button>
+</section>
+
+<!-- Storico -->
+<section class="v" id="hist">
+  <div class="top"><button class="rbtn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Storico</div><span class="ph"></span></div>
+  <div class="hsum" id="hSum"></div>
+  <div id="hList"></div>
+</section>
+
+<!-- Importo -->
+<section class="v" id="recv">
+  <div class="top"><button class="rbtn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Ricevi</div><span class="ph"></span></div>
+  <div class="amtlbl">Quanto ti devono?</div>
+  <div class="amount"><b id="amt">0</b><span> €</span></div>
+  <div class="grp">
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.500 20c0-3.800 3.300-6 7.500-6s7.500 2.200 7.500 6"/></svg><input id="rWho" aria-label="Chi deve pagare" placeholder="Chi deve pagare (facoltativo)" autocomplete="off"></label>
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><input id="rNote" aria-label="Causale" placeholder="Causale, es. Pizza" autocomplete="off"></label>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="sp"></div>
+  <button class="b p" id="mkqr" disabled>Genera QR</button>
+</section>
+
+<!-- Dividi conto -->
+<section class="v" id="split">
+  <div class="top"><button class="rbtn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Dividi conto</div><span class="ph"></span></div>
+  <label class="amtlbl" for="spTot" style="display:block">Totale del conto in €</label>
+  <input class="bigin" id="spTot" inputmode="decimal" placeholder="0,00" autocomplete="off">
+  <div class="grp">
+    <div class="grow"><span><b>Quante persone</b><small>Te compreso</small></span>
+      <div class="stepper"><button id="spMinus" aria-label="Una persona in meno">−</button><b id="spN">2</b><button id="spPlus" aria-label="Una persona in più">+</button></div></div>
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><input id="spNote" aria-label="Causale" placeholder="Causale, es. Cena da Mario" autocomplete="off"></label>
+  </div>
+  <div class="res" id="spOut" hidden></div>
+  <div class="sp"></div>
+  <button class="b p" id="spGo" disabled>Genera QR</button>
+</section>
+
+<!-- QR -->
+<section class="v" id="qrv">
+  <div class="top"><button class="rbtn" id="qBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Fai inquadrare</div><button class="rbtn" id="qDel" aria-label="Elimina richiesta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>
+  <div class="tk">
+    <div class="qa" id="qAmt"></div>
+    <div class="mut" id="qSub"></div>
+    <div class="qr"><canvas id="qr" aria-label="QR code della richiesta"></canvas></div>
+    <div class="hrow"><span class="pill2" id="qPill"></span><span class="hm" id="qIcons"></span></div>
+  </div>
+  <p class="c mut" id="qState" style="margin:10px 0 0"></p>
+  <div class="sp"></div>
+  <div class="qacts">
+    <button class="b g" id="qShare"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Link</button>
+    <button class="b p" id="qPaid">Segna come pagato</button>
+  </div>
+</section>
+
+<script src="qrcode.js?v=28"></script>
+<script src="common.js?v=28"></script>
+<script src="app.js?v=28"></script>
+</body>
+</html>

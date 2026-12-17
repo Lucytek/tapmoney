@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apro PayPal…</title>
+</head>
+<body style="font:16px system-ui;text-align:center;padding:40px">
+<p>Apro PayPal nel browser…</p>
+<script>
+// Reindirizzamento via script: iOS di solito resta in Safari invece di aprire l'app.
+{
+  let u = '';
+  try { u = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  if (/^https:\/\/(www\.)?paypal\.(com|me)\//.test(u)) location.replace(u);
+  else document.body.textContent = 'Link non valido.';
+}
+</script>
+</body>
+</html>

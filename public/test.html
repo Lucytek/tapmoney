@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TAP MONEY – prove</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?v=28">
+<style>
+.v{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.card .b{display:block;text-align:center;text-decoration:none}
+.tag2{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--card2);margin-left:6px;vertical-align:middle}
+h2{font-size:20px;margin:22px 0 10px}
+.qr{width:min(80vw,320px)}
+</style>
+</head>
+<body>
+<section class="v on">
+  <div class="top"><div class="brand">TAP<i>MONEY</i> · prove</div></div>
+  <p class="mut">Inserisci i dati di <b>un amico</b> (a te stesso non puoi inviare). Ad ogni prova <b>fermati alla schermata di conferma senza confermare</b>: ci basta vedere dove arrivi.</p>
+
+  <label class="l" for="tPP">PayPal.me dell'amico</label>
+  <input class="f" id="tPP" placeholder="paypal.me/nomeamico" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label class="l" for="tMail">Email PayPal dell'amico (solo per le prove D ed E)</label>
+  <input class="f" id="tMail" type="email" placeholder="amico@email.it" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label class="l" for="tAmt">Importo</label>
+  <input class="f" id="tAmt" inputmode="decimal" value="1,00">
+
+  <h2>PayPal: quale arriva a “Invia 1 € · Conferma”?</h2>
+  <div id="pp"></div>
+
+  <h2>Bonifico: QR da leggere con l'app della banca</h2>
+  <p class="mut">Apri questa pagina sul <b>PC</b>, poi sul telefono apri l'app della tua banca e cerca “Paga con QR”, “Scansiona” o simile (di solito nella sezione Bonifico o Pagamenti) e inquadra il QR qui sotto.</p>
+  <label class="l" for="tName">Intestatario del conto dell'amico</label>
+  <input class="f" id="tName" placeholder="Nome Cognome">
+  <label class="l" for="tIB">IBAN dell'amico</label>
+  <input class="f" id="tIB" placeholder="IT.." autocapitalize="characters" autocorrect="off" spellcheck="false">
+  <p class="help" id="ibOk"></p>
+  <div class="qr"><canvas id="epc"></canvas></div>
+  <p class="c mut">Se la tua banca lo legge, dovresti vedere il bonifico già compilato: <b>fermati prima di confermare</b>.</p>
+</section>
+
+<script src="qrcode.js?v=28"></script>
+<script src="common.js?v=28"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const keep = ['tPP', 'tMail', 'tAmt', 'tName', 'tIB'];
+keep.forEach(k => { const v = TM.get('test.' + k, null); if (v != null) $(k).value = v; });
+
+const num = s => { s = String(s).trim(); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s) || 0; };
+
+function variants(u, mail, a) {
+  // H funziona ma parte in dollari: qui proviamo i modi di dire "euro" che l'app potrebbe accettare.
+  const N = a.toFixed(2).replace(/\.00$/, ''), base = `https://paypal.me/${u}/`;
+  const list = [
+    ['J', 'Paese Italia', 'Come H, più il paese: è il formato dei link che l’app PayPal condivide in Italia.', `${N}?country.x=IT&locale.x=it_IT`],
+    ['K', 'EUR + paese Italia', 'Valuta e paese insieme.', `${N}EUR?country.x=IT&locale.x=it_IT`],
+    ['L', 'eur minuscolo', 'La valuta scritta in minuscolo.', `${N}eur`],
+    ['M', 'Valuta come parametro', 'La valuta separata dall’importo.', `${N}?currencyCode=EUR`],
+    ['N', 'Valuta come parametro (2)', 'Altro nome dello stesso parametro.', `${N}?currency_code=EUR&country.x=IT`],
+    ['O', 'Simbolo €', 'L’importo con il simbolo dell’euro.', `${N}%E2%82%AC`],
+    ['P', 'EUR davanti', 'La valuta prima dell’importo.', `EUR${N}`],
+    ['H', 'Senza valuta (riferimento)', 'Quella che funziona ma parte in dollari.', `${N}`]
+  ];
+  return list.map(([k, t, d, s]) => ({k, t, d, href: u && base + s}));
+}
+function variantsOld(u, mail, a) {
+  const A = a.toFixed(2), E = encodeURIComponent(mail);
+  const N = A.replace(/\.00$/, '');   // importo senza valuta: "1" oppure "12.50"
+  return [
+    {k: 'H', t: 'Senza valuta (paypal.me/nome/1)', d: 'Come A ma senza “EUR” in fondo: secondo alcune segnalazioni è la valuta a far perdere l’importo nell’app.', href: u && `https://paypal.me/${u}/${N}`, tag: 'prova questa'},
+    {k: 'I', t: 'Senza valuta su paypal.com', d: 'Come H ma sul dominio paypal.com.', href: u && `https://www.paypal.com/paypalme/${u}/${N}`, tag: 'prova questa'},
+    {k: 'A', t: 'Link attuale (paypal.me)', d: 'Quello che usa l’app adesso.', href: u && `https://paypal.me/${u}/${A}EUR`},
+    {k: 'B', t: 'paypal.com/paypalme', d: 'Stesso link ma sul dominio paypal.com.', href: u && `https://www.paypal.com/paypalme/${u}/${A}EUR`},
+    {k: 'C', t: 'Forzato nel browser', d: 'Apre la versione web di PayPal invece dell’app: dovrai accedere da Safari.', href: u && `r.html#${encodeURIComponent(`https://www.paypal.com/paypalme/${u}/${A}EUR`)}`, tag: 'web'},
+    {k: 'D', t: 'Invia denaro (web, sperimentale)', d: 'Pagina “Invia” di PayPal con destinatario e importo, tra amici.', href: mail && `https://www.paypal.com/myaccount/transfer/homepage/pay?recipient=${E}&amount=${A}&currencyCode=EUR&payment_type=PersonalPayment`, tag: 'sperimentale'},
+    {k: 'F', t: 'Accesso web → PayPal.me con importo', d: 'Parte dalla pagina di accesso di PayPal in Safari, poi va al tuo PayPal.me con l’importo. Se ti chiede di accedere, fallo (Face ID o password salvata).', href: u && `https://www.paypal.com/signin?returnUri=${encodeURIComponent(`/paypalme/${u}/${A}EUR`)}`, tag: 'nuova'},
+    {k: 'G', t: 'Accesso web → Invia denaro', d: 'Come F, ma porta alla pagina “Invia” con destinatario e importo, tra amici.', href: mail && `https://www.paypal.com/signin?returnUri=${encodeURIComponent(`/myaccount/transfer/homepage/pay?recipient=${E}&amount=${A}&currencyCode=EUR&payment_type=PersonalPayment`)}`, tag: 'nuova'},
+    {k: 'E', t: '“Paga ora” (con commissione)', d: 'Arriva dritto al riepilogo, ma è un pagamento commerciale: chi riceve paga circa il 3-4% + 0,35 €.', href: mail && `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${E}&item_name=TAP%20MONEY&amount=${A}&currency_code=EUR&no_shipping=1`, tag: 'commissione'}
+  ];
+}
+function epcText(name, iban, a) {
+  // Standard EPC069-12 (QR del bonifico SEPA)
+  return ['BCD', '002', '1', 'SCT', '', name.slice(0, 70), TM.iban(iban), 'EUR' + a.toFixed(2), '', '', 'TAP MONEY prova', ''].join('\n');
+}
+function draw(c, text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), cell = 8, m = 4;
+  c.width = c.height = (n + 2 * m) * cell;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
+}
+function render() {
+  keep.forEach(k => TM.set('test.' + k, $(k).value));
+  const u = TM.ppUser($('tPP').value), okU = /^[A-Za-z0-9]{1,40}$/.test(u) ? u : '';
+  const mail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('tMail').value.trim()) ? $('tMail').value.trim() : '';
+  const a = Math.max(0.01, num($('tAmt').value));
+  $('pp').innerHTML = variants(okU, mail, a).map(v => `
+    <div class="card"><h3>${v.k}. ${v.t}${v.tag ? `<span class="tag2">${v.tag}</span>` : ''}</h3><p>${v.d}</p>
+    ${v.href ? `<a class="b p" href="${TM.esc(v.href)}">Prova ${v.k}</a>` : `<p>${'DEG'.includes(v.k) ? 'Serve l’email PayPal dell’amico.' : 'Serve il PayPal.me dell’amico.'}</p>`}</div>`).join('');
+  const ib = TM.iban($('tIB').value), name = $('tName').value.trim();
+  const ok = TM.ibanOk(ib) && name;
+  $('ibOk').innerHTML = !ib ? '' : TM.ibanOk(ib) ? '<span class="okc">✓</span> IBAN corretto' : '<span class="koc">✗</span> IBAN non valido';
+  $('epc').parentElement.style.visibility = ok ? 'visible' : 'hidden';
+  if (ok) draw($('epc'), epcText(name, ib, a));
+}
+keep.forEach(k => $(k).addEventListener('input', render));
+render();
+}
+</script>
+</body>
+</html>
