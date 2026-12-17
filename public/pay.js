@@ -72,7 +72,7 @@ else {
   $('bkOther').onclick = () => go('choose');
 
   /* ---- scadenza e chiusura ----
-     Il QR vale 15 minuti. Quando chi ha chiesto i soldi lo segna come pagato (o lo elimina),
+     Il QR vale 10 minuti. Quando chi ha chiesto i soldi lo segna come pagato (o lo elimina),
      la pagina si chiude anche qui: chi torna indietro dalla app di pagamento non può ripagare. */
   const x = typeof d.x === 'number' ? d.x : 0;
   const tid = /^[A-Za-z0-9_-]{22}$/.test(d.t || '') ? d.t : '';

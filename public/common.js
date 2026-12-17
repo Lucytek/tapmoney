@@ -88,7 +88,7 @@ const TM = {
   /* ---- scadenza e chiusura delle richieste ----
      Ogni QR ha una chiave segreta k (resta sul telefono di chi riceve) e un id = sha256(k)
      che va nel link. Il servizio sul mini-PC ricorda solo gli id delle richieste chiuse. */
-  TTL: 15 * 60e3,
+  TTL: 10 * 60e3,
   api: p => new URL('api/' + p, location.href).href,
   b64u: bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
   newKey: () => TM.b64u(crypto.getRandomValues(new Uint8Array(24))),

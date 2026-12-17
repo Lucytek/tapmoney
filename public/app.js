@@ -295,7 +295,7 @@ $('spGo').onclick = () => {
 };
 
 /* ---------- QR ---------- */
-/* Scadenza: ogni QR vale 15 minuti. La chiave (tk) resta qui; nel link vanno solo id (t) e scadenza (x). */
+/* Scadenza: ogni QR vale 10 minuti. La chiave (tk) resta qui; nel link vanno solo id (t) e scadenza (x). */
 async function ticket(force) {
   const lead = cur[0];
   if (!force && lead.tk && lead.tid && lead.tx > Date.now() + 15e3) return;
@@ -371,7 +371,7 @@ function qTimer() {
 }
 $('qRenew').onclick = async () => {
   await ticket(true); link = payLink(cur[0]); qMode(); qTimer();
-  TM.toast('Nuovo QR valido 15 minuti');
+  TM.toast('Nuovo QR valido 10 minuti');
 };
 function qState() {
   if (!qTick) qTick = setInterval(qTimer, 1000);

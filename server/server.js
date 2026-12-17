@@ -12,7 +12,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const PORT = +process.env.PORT || 8796;
 const HOST = process.env.HOST || '127.0.0.1';
 const FILE = process.env.DATA || path.join(__dirname, 'closed.json');
-const KEEP = 48 * 3600e3;   // i QR scadono in 15 minuti: due giorni bastano e avanzano
+const KEEP = 48 * 3600e3;   // i QR scadono in 10 minuti: due giorni bastano e avanzano
 const MAX = 100000;         // tetto di sicurezza al numero di richieste ricordate
 
 const ID = /^[A-Za-z0-9_-]{22}$/, KEY = /^[A-Za-z0-9_-]{32}$/;
