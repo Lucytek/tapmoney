@@ -1,0 +1,9 @@
+{
+  "name": "tapmoney-api",
+  "private": true,
+  "description": "Servizio di TAP MONEY: richieste chiuse, \"Ho pagato\" e notifiche",
+  "main": "server.js",
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

@@ -1,3 +1,7 @@
 vendor/
 server/closed.json
 server/closed.json.tmp
+server/node_modules/
+server/data.json
+server/data.json.tmp
+server/vapid.json

@@ -281,3 +281,61 @@ body.light .pill2.ok{background:#e3f5ec;color:#1f7a4d}body.light .pill2.wait{bac
 .dic{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%}
 .dic.paid{background:#e3f6ea;color:#16a34a}
 .dic.exp{background:#fdecea;color:#dc2626}
+/* ---- avvisi "Ho pagato" ---- */
+.pill.chk{background:#17304f;color:#8fb6ff}
+.pill2.chk{background:#17304f;color:#8fb6ff}
+.bell{width:34px;height:34px;flex:none;border-radius:50%;background:#2a62d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E") center/18px no-repeat}
+.claimsbar{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:14px;border-radius:20px;border:1px solid #2b4a7e;background:linear-gradient(135deg,#132a4f,#17212f);color:var(--ink);text-align:left}
+.claimsbar>span:nth-child(2){flex:1}.claimsbar b{display:block;font-size:15px}.claimsbar small{display:block;color:#9fb4d6;font-size:13px;margin-top:2px}
+.qclaim{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:18px;background:#132a4f;border:1px solid #2b4a7e;font-size:14px;line-height:1.4}
+.late{color:#f5b53f;font-weight:600}
+/* impostazioni: notifiche e Face ID */
+.srow{display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:70px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.srow>span:nth-child(2){flex:1}.srow b{display:block;font-size:16px}.srow small{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.sbtn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;background:var(--card2);color:var(--ink);flex:none}
+.sbtn:disabled{opacity:.4}
+/* amici frequenti */
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:2px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips:empty{display:none}
+.fchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.fchip.on{background:var(--red);border-color:var(--red);color:#fff}
+/* dividi conto: persone */
+.people{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 12px}
+.prow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.prow:first-child{border-top:0}
+.prow .pn{flex:1;background:none;border:0;color:var(--ink);font-size:16px;padding:10px 0;outline:none}
+.prow .pa{width:84px;text-align:right;background:var(--card2);border:0;border-radius:12px;color:var(--ink);font-size:16px;font-weight:700;padding:10px;outline:none;font-variant-numeric:tabular-nums}
+.prow .eur{color:var(--soft);font-weight:600}
+#split .res{margin-bottom:0}
+#spErr:empty{display:none}
+/* QR: persone del conto diviso */
+.qpeople{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 0;padding:0 4px 2px;scrollbar-width:none}
+.qpeople::-webkit-scrollbar{display:none}
+.pchip{flex:none;border:1px solid #3d2522;background:rgba(0,0,0,.25);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.pchip.on{background:#fff;color:#14161a;border-color:#fff}
+.pchip.ok{color:#7fe0ad}.pchip.ok.on{color:#1f7a4d}
+.pchip.chk{border-color:#5b8def;box-shadow:0 0 0 1px #5b8def inset}
+.row.dr{cursor:default}
+/* blocco Face ID */
+.lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;background:var(--bg);text-align:center}
+.lock img{border-radius:22px;box-shadow:0 10px 30px rgba(232,37,26,.3)}
+.lock b{font-size:20px}
+.lock .b{max-width:320px}
+.locked .lock{display:flex!important}
+.locked body>.v{visibility:hidden}
+/* pagina di chi paga: "Ho pagato" e nomi */
+.claimcard{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(34,160,90,.15);border:1px solid #bfe8cf}
+.claimcard>div{flex:1}.claimcard b{display:block;font-size:16px}.claimcard small{display:block;color:#4b5563;font-size:13px;margin-top:2px}
+.claimbtn{background:#16a34a;color:#fff;width:auto;min-height:46px;padding:12px 18px;border-radius:14px}
+#bank .claimbtn{width:100%;margin-top:16px;min-height:52px}
+.dbtn{width:100%;margin-top:18px}
+#claimLink{display:block;margin:6px auto 0;color:#4b5563;font-size:14px;background:none;border:0;padding:10px}
+.whop{margin:4px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{border:0;background:#fff;color:#15181c;border-radius:16px;padding:14px 20px;font-size:17px;font-weight:700;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.08);min-width:120px}
+.chip:disabled,.claimbtn:disabled{opacity:.5}
+#whoNone{display:block;margin:18px auto 0;color:#4b5563;background:none;border:0;padding:10px}
+.dic.sent{background:#e6eefc;color:#2a62d8}
+.ptime.fixed::before{background:#2a62d8}

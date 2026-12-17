@@ -5,6 +5,37 @@ const TM = {
   get(k, d) { try { const v = localStorage.getItem('tm.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('tm.' + k, JSON.stringify(v)); } catch (e) {} },
   // I dati della richiesta viaggiano nel # del link: il server non li riceve mai.
+  // Formato corto (QR meno fitto): #~campo~campo~… nell'ordine di PAY, la scadenza in secondi base 36.
+  PAY: ['n', 'a', 'c', 't', 'x', 'f', 'w', 'pq', 'pp', 'ib', 'rv', 'ws', 'sp', 'g'],
+  encPay(d) {
+    const v = TM.PAY.map(k => {
+      let s = k === 'x' ? (d.x ? Math.round(d.x / 1000).toString(36) : '')
+        : k === 'g' ? (d.g || []).map(s => String(s).replace(/\|/g, '/')).join('|')
+        : ['rv', 'ws', 'sp'].includes(k) ? (d.m && d.m[k]) || ''
+        : d[k] == null ? '' : String(d[k]);
+      return encodeURIComponent(s).replace(/~/g, '%7E').replace(/%20/g, '+');
+    });
+    while (v.length && !v[v.length - 1]) v.pop();
+    return '~' + v.join('~');
+  },
+  decPay(h) {
+    if (h.charAt(0) !== '~') return TM.dec(h);   // link vecchi
+    try {
+      const v = h.slice(1).split('~').map(s => decodeURIComponent(s.replace(/\+/g, ' ')));
+      const d = {}, m = {};
+      TM.PAY.forEach((k, i) => {
+        const s = v[i] || ''; if (!s) return;
+        if (k === 'a') d.a = Number(s);
+        else if (k === 'x') d.x = parseInt(s, 36) * 1000;
+        else if (k === 'f') d.f = Number(s);
+        else if (k === 'g') d.g = s.split('|');
+        else if (['rv', 'ws', 'sp'].includes(k)) m[k] = s;
+        else d[k] = s;
+      });
+      if (Object.keys(m).length) d.m = m;
+      return d;
+    } catch (e) { return null; }
+  },
   enc(o) {
     const b = new TextEncoder().encode(JSON.stringify(o));
     let s = ''; b.forEach(x => s += String.fromCharCode(x));
@@ -93,13 +124,55 @@ const TM = {
   b64u: bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
   newKey: () => TM.b64u(crypto.getRandomValues(new Uint8Array(24))),
   async idOf(k) { return TM.b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)))).slice(0, 22); },
-  async isClosed(id) {
-    try { const r = await fetch(TM.api('s/' + id), {cache: 'no-store'}); return r.ok ? !!(await r.json()).closed : null; }
+  async status(id) {
+    try { const r = await fetch(TM.api('s/' + id), {cache: 'no-store'}); return r.ok ? await r.json() : null; }
     catch (e) { return null; }   // servizio non raggiungibile: non sappiamo
   },
+  async isClosed(id) { const s = await TM.status(id); return s ? !!s.closed : null; },
+  async post(p, body) {
+    try { const r = await fetch(TM.api(p), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); return r; }
+    catch (e) { return null; }
+  },
+  // Chi paga: "Ho pagato". Restituisce true, 'closed' o false.
+  async claim(b) { const r = await TM.post('claim', b); return r && r.ok ? true : r && r.status === 409 ? 'closed' : false; },
   async close(k) {
     try { const r = await fetch(TM.api('close'), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({k})}); return r.ok; }
     catch (e) { return false; }
+  },
+  /* QR "carino": punti arrotondati, angoli tondi con il centro rosso e il logo dell'app in mezzo.
+     Correzione d'errore Q (25%): il logo copre circa il 5% del codice, quindi resta molto margine. */
+  _logo: null,
+  drawQR(c, text) {
+    const q = qrcode(0, 'Q'); q.addData(text); q.make();
+    const n = q.getModuleCount(), cell = 12, W = n * cell;
+    c.width = c.height = W;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, W);
+    const rr = (px, py, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(px, py, w, h, r) : x.rect(px, py, w, h); x.fill(); };
+    const finder = (r, k) => r < 7 && k < 7 || r < 7 && k >= n - 7 || r >= n - 7 && k < 7;
+    // zona del logo: un quadrato centrale di circa 1/4.6 del lato, con un modulo di margine
+    const L = Math.round(n / 4.6) | 1, lo = (n - L) >> 1, inLogo = (r, k) => r >= lo - 1 && r < lo + L + 1 && k >= lo - 1 && k < lo + L + 1;
+    x.fillStyle = '#121418';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
+      if (q.isDark(r, k) && !finder(r, k) && !inLogo(r, k)) rr(k * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1, cell * 0.32);
+    // i tre "occhi" negli angoli
+    for (const [r, k] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+      const px = k * cell, py = r * cell;
+      x.fillStyle = '#121418'; rr(px, py, 7 * cell, 7 * cell, cell * 1.6);
+      x.fillStyle = '#fff'; rr(px + cell, py + cell, 5 * cell, 5 * cell, cell * 1.1);
+      x.fillStyle = '#e8251a'; rr(px + 2 * cell, py + 2 * cell, 3 * cell, 3 * cell, cell * 0.7);
+    }
+    // logo al centro
+    const draw = () => {
+      const p = lo * cell, s = L * cell;
+      x.fillStyle = '#fff'; rr(p - cell * 0.6, p - cell * 0.6, s + cell * 1.2, s + cell * 1.2, cell * 2);
+      x.save(); x.beginPath(); x.roundRect ? x.roundRect(p, p, s, s, s * 0.24) : x.rect(p, p, s, s); x.clip();
+      x.drawImage(TM._logo, p, p, s, s); x.restore();
+    };
+    if (!TM._logo) { TM._logo = new Image(); TM._logo.src = 'icon-180.png'; }
+    if (TM._logo.complete && TM._logo.naturalWidth) draw();
+    else TM._logo.addEventListener('load', () => { if (c.dataset.qr === text) draw(); }, {once: true});
+    c.dataset.qr = text;
   },
   left(x) { const s = Math.max(0, Math.ceil((x - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 };
