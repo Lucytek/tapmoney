@@ -111,7 +111,11 @@ else {
   // Tornando indietro dall'app di PayPal o della banca, ricontrolla subito.
   document.addEventListener('visibilitychange', () => { polled = 0; step(); });
   addEventListener('pageshow', () => { polled = 0; step(); });
-  go('choose');
+  // Le opzioni si mostrano solo dopo aver controllato che la richiesta sia ancora aperta
+  // (al massimo 2,5 secondi: se il servizio non risponde si può pagare lo stesso).
+  polled = Date.now();
   step();
+  if (!ended) Promise.race([tid ? TM.isClosed(tid) : null, new Promise(r => setTimeout(() => r(null), 2500))])
+    .then(c => { if (c) end('paid'); else if (!ended) go('choose'); });
 }
 }

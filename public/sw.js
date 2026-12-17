@@ -1,5 +1,5 @@
 // Rete prima, cache solo se si è offline: così gli aggiornamenti arrivano subito.
-const C = 'tapmoney-v29';
+const C = 'tapmoney-v30';
 const SHELL = ['./', 'index.html', 'p.html', 'style.css', 'common.js', 'app.js', 'pay.js', 'qrcode.js', 'manifest.webmanifest', 'icon-180.png', 'satispay.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
