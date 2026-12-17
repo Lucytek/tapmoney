@@ -1,8 +1,36 @@
-# TAP MONEY
+<p align="center">
+  <img src="docs/logo.png" width="112" alt="Logo TAP MONEY">
+</p>
 
-Fatti pagare dagli amici con un QR, a costo zero. È una web app (PWA) pensata per iPhone: si aggiunge alla schermata Home e funziona come un'app.
+<h1 align="center">TAP MONEY</h1>
+
+<p align="center">
+  Fatti pagare dagli amici con un QR, a costo zero.<br>
+  Web app (PWA) pensata per iPhone: si aggiunge alla schermata Home e funziona come un'app.
+</p>
 
 L'idea è semplice: **chi paga deve fare meno cose possibili**. Inquadra il QR con la fotocamera, sceglie come pagare e si ritrova già nell'app giusta.
+
+## Screenshot
+
+**Chi riceve**
+
+<p>
+  <img src="docs/1-home.jpg" width="200" alt="Home">
+  <img src="docs/2-ricevi.jpg" width="200" alt="Ricevi">
+  <img src="docs/3-qr.jpg" width="200" alt="QR da far inquadrare">
+  <img src="docs/4-dividi.jpg" width="200" alt="Dividi conto">
+  <img src="docs/7-impostazioni.jpg" width="200" alt="Impostazioni">
+</p>
+
+**Chi paga** (si apre inquadrando il QR, senza installare nulla)
+
+<p>
+  <img src="docs/5-paga.jpg" width="200" alt="Scelta del metodo di pagamento">
+  <img src="docs/6-bonifico.jpg" width="200" alt="Bonifico istantaneo">
+</p>
+
+<sub>Dati di esempio.</sub>
 
 ## Cosa fa
 
