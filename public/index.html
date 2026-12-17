@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 
@@ -149,7 +149,8 @@
   <div class="tk">
     <div class="qa" id="qAmt"></div>
     <div class="mut" id="qSub"></div>
-    <div class="qr"><canvas id="qr" aria-label="QR code della richiesta"></canvas></div>
+    <div class="qr"><canvas id="qr" aria-label="QR code della richiesta"></canvas><button class="qexp" id="qRenew" type="button" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><b>QR scaduto</b><small>Tocca per crearne uno nuovo</small></button></div>
+    <p class="qtime" id="qTime" hidden></p>
     <div class="hrow"><span class="pill2" id="qPill"></span><span class="hm" id="qIcons"></span></div>
   </div>
   <p class="c mut" id="qState" style="margin:10px 0 0"></p>
@@ -160,8 +161,8 @@
   </div>
 </section>
 
-<script src="qrcode.js?v=28"></script>
-<script src="common.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="qrcode.js?v=30"></script>
+<script src="common.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

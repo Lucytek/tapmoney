@@ -84,6 +84,23 @@ const TM = {
     if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on');
     clearTimeout(TM._tt); TM._tt = setTimeout(() => t.classList.remove('on'), 1800);
-  }
+  },
+  /* ---- scadenza e chiusura delle richieste ----
+     Ogni QR ha una chiave segreta k (resta sul telefono di chi riceve) e un id = sha256(k)
+     che va nel link. Il servizio sul mini-PC ricorda solo gli id delle richieste chiuse. */
+  TTL: 15 * 60e3,
+  api: p => new URL('api/' + p, location.href).href,
+  b64u: bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  newKey: () => TM.b64u(crypto.getRandomValues(new Uint8Array(24))),
+  async idOf(k) { return TM.b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)))).slice(0, 22); },
+  async isClosed(id) {
+    try { const r = await fetch(TM.api('s/' + id), {cache: 'no-store'}); return r.ok ? !!(await r.json()).closed : null; }
+    catch (e) { return null; }   // servizio non raggiungibile: non sappiamo
+  },
+  async close(k) {
+    try { const r = await fetch(TM.api('close'), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({k})}); return r.ok; }
+    catch (e) { return false; }
+  },
+  left(x) { const s = Math.max(0, Math.ceil((x - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -295,8 +295,30 @@ $('spGo').onclick = () => {
 };
 
 /* ---------- QR ---------- */
+/* Scadenza: ogni QR vale 15 minuti. La chiave (tk) resta qui; nel link vanno solo id (t) e scadenza (x). */
+async function ticket(force) {
+  const lead = cur[0];
+  if (!force && lead.tk && lead.tid && lead.tx > Date.now() + 15e3) return;
+  const k = TM.newKey(), id = await TM.idOf(k), x = Date.now() + TM.TTL;
+  cur.forEach(i => { i.tk = k; i.tid = id; i.tx = x; });
+  save();
+}
+// Chiude la pagina di chi paga. Se il servizio non risponde, riprova più tardi.
+function closeReq(k) {
+  if (!k) return;
+  const q = TM.get('closeQ', []); if (!q.includes(k)) q.push(k); TM.set('closeQ', q.slice(-200));
+  flushClose();
+}
+let flushing = false;
+async function flushClose() {
+  if (flushing) return; flushing = true;
+  const q = TM.get('closeQ', []), rest = [];
+  for (const k of q) if (!(await TM.close(k))) rest.push(k);
+  TM.set('closeQ', rest); flushing = false;
+}
+addEventListener('online', flushClose);
 function payLink(it) {
-  const d = {n: cfg.name, a: it.amt};
+  const d = {n: cfg.name, a: it.amt, t: it.tid, x: it.tx};
   if (it.note) d.c = it.note;
   if (cfg.pq) d.pq = cfg.pq; else if (cfg.pp) d.pp = cfg.pp;
   if (cfg.iban) d.ib = cfg.iban;
@@ -322,9 +344,11 @@ function drawQR(text, level) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(k * cell, r * cell, cell, cell);
 }
-let link = '';
-function showQR(it) {
-  link = payLink(it); qIt = it;
+let link = '', qTick = 0;
+async function showQR(it) {
+  qIt = it;
+  if (cur.some(i => !i.ok)) await ticket(false);
+  link = payLink(cur[0]);
   const group = cur.length > 1;
   $('qAmt').textContent = TM.fmt(it.amt) + (group ? ' a testa' : '');
   $('qSub').textContent = [group ? cur.length + ' persone' : it.who, it.note].filter(Boolean).join(' · ');
@@ -333,7 +357,25 @@ function showQR(it) {
   $('qDel').classList.remove('arm'); delArmed = 0;
   go('qrv');
 }
+// Conto alla rovescia sotto al QR; a tempo scaduto il QR si copre.
+function qTimer() {
+  const on = document.querySelector('.v.on')?.id === 'qrv';
+  if (!on) { clearInterval(qTick); qTick = 0; return; }
+  const open = cur.some(i => !i.ok), x = cur[0].tx || 0, exp = open && x <= Date.now();
+  $('qTime').hidden = !open;
+  $('qRenew').hidden = !exp;
+  document.querySelector('#qrv .qr').classList.toggle('exp', exp || !open);
+  $('qTime').className = 'qtime' + (exp ? ' end' : x - Date.now() < 120e3 ? ' soon' : '');
+  $('qTime').textContent = exp ? 'Scaduto: non si può più pagare' : 'Valido ancora ' + TM.left(x);
+  $('qShare').disabled = exp || !open;
+}
+$('qRenew').onclick = async () => {
+  await ticket(true); link = payLink(cur[0]); qMode(); qTimer();
+  TM.toast('Nuovo QR valido 15 minuti');
+};
 function qState() {
+  if (!qTick) qTick = setInterval(qTimer, 1000);
+  setTimeout(qTimer);
   const left = cur.filter(i => !i.ok).length, n = cur.length;
   $('qPill').className = 'pill2 ' + (left ? 'wait' : 'ok');
   if (n > 1) {
@@ -352,7 +394,8 @@ $('qPaid').onclick = () => {
   const it = cur.find(i => !i.ok); if (!it) return;
   it.ok = true; it.paidAt = Date.now(); save(); qState();
   TM.toast('Segnato: +' + TM.fmt(it.amt));
-  if (!cur.some(i => !i.ok)) setTimeout(() => go(qFrom), 700);
+  // Pagato da tutti: la pagina di pagamento si chiude per chi la riapre.
+  if (!cur.some(i => !i.ok)) { closeReq(cur[0].tk); setTimeout(() => go(qFrom), 700); }
 };
 $('qShare').onclick = async () => {
   const text = `${cfg.name} ti chiede ${TM.fmt(cur[0].amt)}${cur[0].note ? ' per ' + cur[0].note : ''}`;
@@ -363,6 +406,7 @@ let delArmed = 0;
 $('qDel').onclick = () => {
   if (Date.now() - delArmed > 3000) { delArmed = Date.now(); $('qDel').classList.add('arm'); TM.toast('Tocca di nuovo il cestino per eliminare'); setTimeout(() => { if (Date.now() - delArmed >= 3000) $('qDel').classList.remove('arm'); }, 3100); return; }
   const ids = new Set(cur.map(i => i.id));
+  if (cur.some(i => !i.ok)) closeReq(cur[0].tk);
   items = items.filter(i => !ids.has(i.id)); save();
   $('qDel').classList.remove('arm'); delArmed = 0;
   go(qFrom);
@@ -452,4 +496,5 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- avvio ---------- */
 if (cfg) go('home'); else openSetup(true);
+flushClose();
 }

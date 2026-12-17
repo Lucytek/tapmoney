@@ -94,7 +94,7 @@ details.help li{margin-bottom:4px}details.help b{color:var(--ink)}
 .tk{padding:16px 16px 12px}
 .tk .qa{font-size:34px}
 /* il QR si adatta all'altezza dello schermo, così i pulsanti restano sempre visibili */
-.tk .qr{width:min(70vw,280px,calc(100dvh - 460px));min-width:170px;padding:10px;border-radius:20px;margin-top:10px}
+.tk .qr{width:min(70vw,280px,calc(100dvh - 490px));min-width:170px;padding:10px;border-radius:20px;margin-top:10px}
 #qrv .top{margin-bottom:8px}
 .qacts{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:12px}
 .qacts .b{margin:0;white-space:nowrap}.qacts .b.g{padding:15px 18px}
@@ -259,3 +259,25 @@ body.light .pill2.ok{background:#e3f5ec;color:#1f7a4d}body.light .pill2.wait{bac
 .spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:#2a62d8;border-radius:50%;animation:r .8s linear infinite;margin:60px auto 16px}
 @keyframes r{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.toast{transition:none}}
+
+/* scadenza del QR (chi riceve) */
+.qr{position:relative}
+.qr.exp canvas{filter:blur(5px);opacity:.25}
+.qexp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;border-radius:inherit;background:rgba(255,255,255,.55);color:#14161a;font:inherit;cursor:pointer}
+.qexp b{font-size:19px}
+.qexp small{font-size:13px;color:#4b5563;font-weight:600}
+.qexp svg{color:var(--red)}
+.qtime{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.qtime::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:8px;vertical-align:1px}
+.qtime.soon{color:#f5b53f}.qtime.soon::before{background:#f5b53f}
+.qtime.end{color:#ff6b61}.qtime.end::before{background:#ff6b61}
+/* scadenza e chiusura (chi paga) */
+.ptime{margin:14px 0 0;text-align:center;font-size:14px;font-weight:600;color:#4b5563;font-variant-numeric:tabular-nums}
+.ptime::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#22a05a;margin-right:8px;vertical-align:1px}
+.ptime.soon{color:#b45309}.ptime.soon::before{background:#d97706}
+.dcard{background:#fff;border-radius:28px;padding:34px 22px 28px;text-align:center;box-shadow:0 10px 30px rgba(20,30,60,.08);margin-top:8px}
+.dcard h1{font-size:26px;margin:16px 0 8px}
+.dcard p{margin:0;color:#4b5563;font-size:16px;line-height:1.5}
+.dic{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%}
+.dic.paid{background:#e3f6ea;color:#16a34a}
+.dic.exp{background:#fdecea;color:#dc2626}
